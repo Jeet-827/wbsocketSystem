@@ -26,9 +26,9 @@ const server = createServer(app)
 const io = new Server(server, {
     cors: {
         origin: [
-            'http://localhost:5173',
-            'http://localhost:5174'
-            process.env.CLIENT
+             'http://localhost:5173',
+        'http://localhost:5174',
+         'https://wbsocket-system.vercel.app'
         ],
         credentials: true
     }
@@ -43,7 +43,7 @@ app.use(cors({
     origin: [
         'http://localhost:5173',
         'http://localhost:5174',
-        process.env.CLIENT
+         'https://wbsocket-system.vercel.app'
     ],
     credentials: true
 }))
