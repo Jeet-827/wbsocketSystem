@@ -1,0 +1,59 @@
+x-app: &app
+  build: .
+  image: express-lb
+  command: node server.js
+  env_file:
+    - .env
+  restart: unless-stopped
+  depends_on:
+    redis:
+      condition: service_healthy
+
+services:
+  app1:
+    <<: *app
+    environment:
+      ID: 1
+      PORT: 4000
+      REDIS_URL: redis://redis:6379
+
+  app2:
+    <<: *app
+    environment:
+      ID: 2
+      PORT: 4001
+      REDIS_URL: redis://redis:6379
+
+  app3:
+    <<: *app
+    environment:
+      ID: 3
+      PORT: 4002
+      REDIS_URL: redis://redis:6379
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8000:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app1
+      - app2
+      - app3
+    restart: unless-stopped
+
+volumes:
+  redis:

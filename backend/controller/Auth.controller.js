@@ -64,9 +64,11 @@ export const signup = async (req, res) => {
             message: "User created successfully",
             user: {
                 id: user._id,
+                _id: user._id,
                 username: user.username,
                 email: user.email,
                 profile: user.profile,
+                bio: user.bio,
             },
             accessToken
         });
@@ -116,12 +118,23 @@ export const signin = async (req, res) => {
             message: "Login successful",
             user: {
                 id: user._id,
+                _id: user._id,
                 username: user.username,
                 email: user.email,
                 profile: user.profile,
+                bio: user.bio,
             },
             accessToken
         });
+    } catch (error) {
+        return res.status(500).json({ message: error.message });
+    }
+};
+
+export const logout = async (req, res) => {
+    try {
+        res.clearCookie("refreshtoken", cookieOptions);
+        return res.status(200).json({ message: "Logged out successfully" });
     } catch (error) {
         return res.status(500).json({ message: error.message });
     }

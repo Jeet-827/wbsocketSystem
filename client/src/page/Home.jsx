@@ -1,9 +1,7 @@
-import React from 'react'
-import ChatSidebar from '../components/SideBar'
-const Home = () => {
-    return (
-        <div><ChatSidebar /></div>
-    )
-}
+import ChatPage from "../components/chat/ChatPage";
 
-export default Home
+const Home = () => {
+  return <ChatPage />;
+};
+
+export default Home;

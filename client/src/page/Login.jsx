@@ -1,7 +1,8 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { BACKEND_URL } from '../App'
-import axios from 'axios'
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { setUser, setAccessToken } from "../store/sclices/userSclice.js";
+import api from "../../services/api";
 import {
   IoChatbubbleEllipses,
   IoMailOutline,
@@ -12,27 +13,32 @@ import {
 } from "react-icons/io5";
 
 const Login = () => {
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  });
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+  const [formData, setFormData] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = async (e) => {
-    try {
-      e.preventDefault();
-      const res = await axios.post(`${BACKEND_URL}/api/v1/auth/signin`, formData, { withCredentials: true })
-      console.log(res.data)
+    e.preventDefault();
+    setErrorMsg("");
+    setLoading(true);
 
+    try {
+      const res = await api.post("/api/v1/auth/signin", formData);
+      dispatch(setUser(res.data.user));
+      dispatch(setAccessToken(res.data.accessToken));
+      navigate("/");
     } catch (error) {
-      console.log(error.message)
+      setErrorMsg(error.response?.data?.message || error.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -64,8 +70,9 @@ const Login = () => {
               {["J", "A", "R", "S"].map((letter, i) => (
                 <div
                   key={letter}
-                  className={`w-10 h-10 rounded-full border-2 border-white flex items-center justify-center text-white font-semibold ${["bg-emerald-600", "bg-sky-500", "bg-orange-500", "bg-violet-500"][i]
-                    }`}
+                  className={`w-10 h-10 rounded-full border-2 border-white flex items-center justify-center text-white font-semibold ${
+                    ["bg-emerald-600", "bg-sky-500", "bg-orange-500", "bg-violet-500"][i]
+                  }`}
                 >
                   {letter}
                 </div>
@@ -82,9 +89,15 @@ const Login = () => {
           <h2 className="text-3xl font-bold text-gray-800">
             Welcome back!
           </h2>
-          <p className="mt-2 mb-8 text-gray-500">
+          <p className="mt-2 mb-6 text-gray-500">
             Sign in to continue chatting.
           </p>
+
+          {errorMsg && (
+            <div className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-600 border border-red-200">
+              {errorMsg}
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
@@ -134,21 +147,13 @@ const Login = () => {
               </div>
             </div>
 
-            <div className="text-right">
-              <button
-                type="button"
-                className="text-sm font-medium text-[#128C7E] hover:underline"
-              >
-                Forgot password?
-              </button>
-            </div>
-
             <button
               type="submit"
-              className="w-full rounded-xl bg-[#25D366] py-3.5 font-semibold text-[#064e3b] transition hover:bg-[#20bd5a] active:scale-[0.99] flex items-center justify-center gap-2"
+              disabled={loading}
+              className="w-full rounded-xl bg-[#25D366] py-3.5 font-semibold text-[#064e3b] transition hover:bg-[#20bd5a] active:scale-[0.99] disabled:opacity-60 flex items-center justify-center gap-2"
             >
-              <span>Sign in</span>
-              <IoArrowForward className="text-lg" />
+              <span>{loading ? "Signing in..." : "Sign in"}</span>
+              {!loading && <IoArrowForward className="text-lg" />}
             </button>
           </form>
 
